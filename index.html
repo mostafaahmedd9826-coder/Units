@@ -32,6 +32,7 @@ h3{margin:0;font-size:18px}
 .price{font-size:20px;font-weight:800}
 .soft{color:var(--soft);font-size:13px}
 .code{border:1px dashed var(--gold);border-radius:10px;padding:4px 10px;font-size:13px;white-space:pre-wrap}
+.map{position:relative;direction:ltr}.map img{width:100%;display:block;border-radius:12px}.map i{position:absolute;transform:translate(-50%,-100%);font-style:normal;font-size:30px;line-height:1;pointer-events:none}
 </style>
 </head>
 <body>
@@ -45,6 +46,9 @@ h3{margin:0;font-size:18px}
 <input id="owner" inputmode="tel" data-p="owner">
 <input id="area" data-p="area">
 <div class="row"><input id="price" inputmode="numeric" data-p="price"><input id="rooms" inputmode="numeric" data-p="rooms"></div>
+<select id="plan"></select>
+<div id="newplan" class="stack" hidden><input id="pname" data-p="pname"><label><span data-t="pfile"></span><input id="pimg" type="file" accept="image/*"></label></div>
+<div id="pinbox" class="stack" hidden><small class="soft" data-t="tap"></small><div class="map"><img id="mimg" alt=""><i id="mpin" hidden>📍</i></div><button id="nopin" type="button" data-t="nopin"></button></div>
 <textarea id="desc" rows="5" data-p="desc"></textarea>
 <input id="loc" dir="ltr" data-p="loc">
 <label><span data-t="media"></span><input id="files" type="file" accept="image/*,video/*" multiple></label>
@@ -62,37 +66,72 @@ h3{margin:0;font-size:18px}
 </main>
 <script>
 const T={
-ar:{sa:'متاحة',sh:'محجوزة',sr:'اتأجرت',ss:'اتباعت',owner:'رقم المالك (مش بيتبعت)',anyst:'كل الحالات',call:'اتصل بالمالك',wa:'واتساب المالك',ok:'أكدت مع المالك النهاردة',seen:'آخر تأكيد: ',never:'لسه متأكدتش من المالك',pick:'اختار للملخص',multi:'ابعت ملخص الوحدات المختارة',na:'الوحدة مش متاحة. تبعتها برضه؟',backup:'النسخة الاحتياطية',exp:'حمّل نسخة احتياطية',imp:'استرجاع من نسخة',done:'تم استرجاع الوحدات: ',badfile:'الملف ده مش نسخة احتياطية سليمة',title:'وحداتي',add:'+ إضافة أو تعديل وحدة',name:'اسم الوحدة',code:'كود أو ملاحظة ليك (مش بتتبعت)',rent:'إيجار',resale:'ريسيل',area:'المنطقة',price:'السعر',rooms:'عدد الأوض',desc:'الديسكربشن',loc:'لينك اللوكيشن',media:'الصور والفيديوهات',save:'حفظ الوحدة',search:'ابحث بالاسم أو الكود',max:'أقصى سعر',all:'بيع وإيجار',areas:'كل المناطق',egp:'جنيه',units:'وحدة',send:'ابعت الوحدة',batch:'ابعت الميديا، دفعة ',text:'ابعت الكلام واللوكيشن',edit:'تعديل',del:'مسح',sure:'تمسح ',need:'اكتب اسم الوحدة',fail:'الحفظ فشل، غالباً المساحة مش كفاية',nodb:'المتصفح مش سامح بالحفظ',bad:'الإرسال فشل. جرب ملفات أقل أو أصغر',none:'مفيش وحدة بالبحث ده',empty:'ضيف أول وحدة من فوق',L:'المنطقة: ',P:'السعر: ',R:'الأوض: ',M:'اللوكيشن: '},
-en:{sa:'Available',sh:'Reserved',sr:'Rented',ss:'Sold',owner:'Owner phone (never sent)',anyst:'Any status',call:'Call owner',wa:'WhatsApp owner',ok:'Confirmed with owner today',seen:'Last confirmed: ',never:'Not confirmed with owner yet',pick:'Select for summary',multi:'Send summary of selected units',na:'This unit is not available. Send anyway?',backup:'Backup',exp:'Download a backup',imp:'Restore from a backup',done:'Units restored: ',badfile:'This is not a valid backup file',title:'My Units',add:'+ Add or edit a unit',name:'Unit name',code:'Your code or note (never sent)',rent:'Rent',resale:'Resale',area:'Area',price:'Price',rooms:'Rooms',desc:'Description',loc:'Location link',media:'Photos and videos',save:'Save unit',search:'Search name or code',max:'Max price',all:'Sale and rent',areas:'All areas',egp:'EGP',units:'units',send:'Send unit',batch:'Send media, batch ',text:'Send text and location',edit:'Edit',del:'Delete',sure:'Delete ',need:'Enter a unit name',fail:'Saving failed, storage is probably full',nodb:'This browser blocks saving',bad:'Sending failed. Try fewer or smaller files',none:'No units match',empty:'Add your first unit above',L:'Area: ',P:'Price: ',R:'Rooms: ',M:'Location: '}};
+ar:{noplan:'من غير ماستر بلان',addplan:'+ كومبوند جديد',pname:'اسم الكومبوند',pfile:'صورة الماستر بلان',tap:'دوس على مكان الوحدة عشان تحط الـ Pin',nopin:'شيل الـ Pin',withplan:'ابعت الماستر بلان',C:'الكومبوند: ',needplan:'اكتب اسم الكومبوند واختار صورة الماستر بلان',sa:'متاحة',sh:'محجوزة',sr:'اتأجرت',ss:'اتباعت',owner:'رقم المالك (مش بيتبعت)',anyst:'كل الحالات',call:'اتصل بالمالك',wa:'واتساب المالك',ok:'أكدت مع المالك النهاردة',seen:'آخر تأكيد: ',never:'لسه متأكدتش من المالك',pick:'اختار للملخص',multi:'ابعت ملخص الوحدات المختارة',na:'الوحدة مش متاحة. تبعتها برضه؟',backup:'النسخة الاحتياطية',exp:'حمّل نسخة احتياطية',imp:'استرجاع من نسخة',done:'تم استرجاع الوحدات: ',badfile:'الملف ده مش نسخة احتياطية سليمة',title:'وحداتي',add:'+ إضافة أو تعديل وحدة',name:'اسم الوحدة',code:'كود أو ملاحظة ليك (مش بتتبعت)',rent:'إيجار',resale:'ريسيل',area:'المنطقة',price:'السعر',rooms:'عدد الأوض',desc:'الديسكربشن',loc:'لينك اللوكيشن',media:'الصور والفيديوهات',save:'حفظ الوحدة',search:'ابحث بالاسم أو الكود',max:'أقصى سعر',all:'بيع وإيجار',areas:'كل المناطق',egp:'جنيه',units:'وحدة',send:'ابعت الوحدة',batch:'ابعت الميديا، دفعة ',text:'ابعت الكلام واللوكيشن',edit:'تعديل',del:'مسح',sure:'تمسح ',need:'اكتب اسم الوحدة',fail:'الحفظ فشل، غالباً المساحة مش كفاية',nodb:'المتصفح مش سامح بالحفظ',bad:'الإرسال فشل. جرب ملفات أقل أو أصغر',none:'مفيش وحدة بالبحث ده',empty:'ضيف أول وحدة من فوق',L:'المنطقة: ',P:'السعر: ',R:'الأوض: ',M:'اللوكيشن: '},
+en:{noplan:'No master plan',addplan:'+ New compound',pname:'Compound name',pfile:'Master plan image',tap:'Tap the unit location to place the pin',nopin:'Remove pin',withplan:'Send master plan',C:'Compound: ',needplan:'Enter the compound name and choose the master plan image',sa:'Available',sh:'Reserved',sr:'Rented',ss:'Sold',owner:'Owner phone (never sent)',anyst:'Any status',call:'Call owner',wa:'WhatsApp owner',ok:'Confirmed with owner today',seen:'Last confirmed: ',never:'Not confirmed with owner yet',pick:'Select for summary',multi:'Send summary of selected units',na:'This unit is not available. Send anyway?',backup:'Backup',exp:'Download a backup',imp:'Restore from a backup',done:'Units restored: ',badfile:'This is not a valid backup file',title:'My Units',add:'+ Add or edit a unit',name:'Unit name',code:'Your code or note (never sent)',rent:'Rent',resale:'Resale',area:'Area',price:'Price',rooms:'Rooms',desc:'Description',loc:'Location link',media:'Photos and videos',save:'Save unit',search:'Search name or code',max:'Max price',all:'Sale and rent',areas:'All areas',egp:'EGP',units:'units',send:'Send unit',batch:'Send media, batch ',text:'Send text and location',edit:'Edit',del:'Delete',sure:'Delete ',need:'Enter a unit name',fail:'Saving failed, storage is probably full',nodb:'This browser blocks saving',bad:'Sending failed. Try fewer or smaller files',none:'No units match',empty:'Add your first unit above',L:'Area: ',P:'Price: ',R:'Rooms: ',M:'Location: '}};
 const $=id=>document.getElementById(id),F=['owner','name','code','area','price','rooms','desc','loc'];
-let lang='ar',t=T.ar,db,units=[],editing=null,urls=[];const picked=new Set();
+let lang='ar',t=T.ar,db,units=[],editing=null,urls=[];const picked=new Set(),withPlan=new Set();let plans=[],pin=null,mapUrl;
 try{lang=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
 const num=v=>Number(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''));
 const money=u=>num(u.price)?num(u.price).toLocaleString('en')+' '+t.egp:'';
-const text=u=>[u.name,[u.area&&t.L+u.area,money(u)&&t.P+money(u),u.rooms&&t.R+num(u.rooms)].filter(Boolean).join('\n'),u.desc,u.loc&&t.M+u.loc].filter(Boolean).join('\n\n');
+const planOf=id=>plans.find(x=>String(x.id)===String(id));
+const text=u=>[u.name,[planOf(u.plan)&&t.C+planOf(u.plan).name,u.area&&t.L+u.area,money(u)&&t.P+money(u),u.rooms&&t.R+num(u.rooms)].filter(Boolean).join('\n'),u.desc,u.loc&&t.M+u.loc].filter(Boolean).join('\n\n');
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function btn(label,fn,cls){const b=el('button',cls,label);b.onclick=fn;return b}
 function apply(){
  t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t.title;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t[e.dataset.p]);
- $('lang').textContent=lang==='ar'?'English':'عربي';areas();draw();
+ $('lang').textContent=lang==='ar'?'English':'عربي';areas();planList();draw();
 }
 $('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(e){}apply()};
 function areas(){const c=$('farea').value;$('farea').replaceChildren(new Option(t.areas,''),...[...new Set(units.map(u=>(u.area||'').trim()).filter(Boolean))].map(a=>new Option(a)));$('farea').value=c;if($('farea').selectedIndex<0)$('farea').value=''}
-const open=indexedDB.open('units',1);
-open.onupgradeneeded=()=>open.result.createObjectStore('u',{keyPath:'id'});
+function planList(){const v=$('plan').value;$('plan').replaceChildren(new Option(t.noplan,''),...plans.map(x=>new Option(x.name,x.id)),new Option(t.addplan,'new'));$('plan').value=v;if($('plan').selectedIndex<0)$('plan').value=''}
+function showPin(){$('mpin').hidden=!pin;if(pin){$('mpin').style.left=pin.x*100+'%';$('mpin').style.top=pin.y*100+'%'}}
+function showMap(){
+ const v=$('plan').value,file=v==='new'?$('pimg').files[0]:planOf(v)?.img;
+ $('newplan').hidden=v!=='new';$('pinbox').hidden=!file;
+ if(mapUrl)URL.revokeObjectURL(mapUrl);
+ if(file)$('mimg').src=mapUrl=URL.createObjectURL(file);
+ showPin();
+}
+$('plan').onchange=$('pimg').onchange=()=>{pin=null;showMap()};
+$('mimg').onclick=e=>{const b=$('mimg').getBoundingClientRect();pin={x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};showPin()};
+$('nopin').onclick=()=>{pin=null;showPin()};
+async function snapshot(file,p){
+ const img=new Image(),url=URL.createObjectURL(file);img.src=url;await img.decode();
+ const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),c=el('canvas');
+ c.width=img.naturalWidth*k;c.height=img.naturalHeight*k;
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ if(p){const z=Math.max(c.width,c.height)/40,x=p.x*c.width,y=p.y*c.height;
+  g.fillStyle='#e02424';g.strokeStyle='#fff';g.lineWidth=z/5;
+  g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-z*1.6,y-z*1.7,x-z,y-z*3,x,y-z*3);g.bezierCurveTo(x+z,y-z*3,x+z*1.6,y-z*1.7,x,y);g.fill();g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(x,y-z*1.95,z*.4,0,7);g.fill();}
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+ return new File([blob],'master-plan.jpg',{type:'image/jpeg'});
+}
+const open=indexedDB.open('units',2);
+open.onupgradeneeded=()=>['u','p'].forEach(n=>open.result.objectStoreNames.contains(n)||open.result.createObjectStore(n,{keyPath:'id'}));
 open.onsuccess=()=>{db=open.result;load()};
 open.onerror=()=>alert(t.nodb);
-function load(){db.transaction('u').objectStore('u').getAll().onsuccess=e=>{units=e.target.result.reverse();areas();draw()}}
-function write(fn,done){const x=db.transaction('u','readwrite');fn(x.objectStore('u'));x.oncomplete=()=>{done&&done();load()};x.onabort=()=>alert(t.fail)}
-function reset(){editing=null;$('status').value='a';[...F,'files'].forEach(k=>$(k).value='');$('box').open=false}
-$('save').onclick=()=>{
+function load(){const x=db.transaction(['u','p']),q=x.objectStore('u').getAll(),w=x.objectStore('p').getAll();x.oncomplete=()=>{units=q.result.reverse();plans=w.result;areas();planList();draw()}}
+function write(fn,done){const x=db.transaction(['u','p'],'readwrite');fn(x.objectStore('u'),x.objectStore('p'));x.oncomplete=()=>{done&&done();load()};x.onabort=()=>alert(t.fail)}
+function reset(){editing=null;pin=null;$('status').value='a';['plan','pname','pimg'].forEach(k=>$(k).value='');showMap();[...F,'files'].forEach(k=>$(k).value='');$('box').open=false}
+$('save').onclick=async()=>{
  if(!$('name').value.trim())return alert(t.need);
  const files=[...$('files').files];
  const u={id:editing?editing.id:Date.now(),status:$('status').value,seen:editing&&editing.seen,type:$('type').value,files:files.length?files:(editing?editing.files:[])};
  F.forEach(k=>u[k]=$(k).value.trim());
- write(s=>s.put(u),reset);
+ let plan=planOf($('plan').value),added=null;
+ if($('plan').value==='new'){
+  const name=$('pname').value.trim(),img=$('pimg').files[0];
+  if(!name||!img)return alert(t.needplan);
+  plan=added={id:Date.now(),name,img};
+ }
+ u.plan=plan?plan.id:'';u.pin=plan?pin:null;
+ $('save').disabled=true;
+ try{u.shot=plan?await snapshot(plan.img,pin):null;write((s,ps)=>{added&&ps.put(added);s.put(u)},reset)}
+ catch(e){alert(t.fail)}
+ $('save').disabled=false;
 };
 async function share(data){
  if(!navigator.share||(data.files&&!navigator.canShare(data)))return alert(t.bad);
@@ -115,9 +154,12 @@ function draw(){
   const meta=[u.area,u.rooms&&t.R+num(u.rooms),'📷 '+u.files.length].filter(Boolean).join('  |  ');
   b.append(el('div','soft',meta));
   if(u.code)b.append(el('div','code','🔒 '+u.code));
-  for(let i=0;i<u.files.length;i+=10){
-   const part=u.files.slice(i,i+10);
-   b.append(btn(u.files.length>10?t.batch+(i/10+1):t.send,()=>{if(st!=='a'&&!confirm(t.na))return;const m=text(u);navigator.clipboard?.writeText(m).catch(()=>{});share({files:part,text:m})},'go'));
+  if(u.shot){const l=el('label','soft'),c=el('input');c.type='checkbox';c.style.width='auto';c.checked=withPlan.has(u.id);
+   c.onchange=()=>{c.checked?withPlan.add(u.id):withPlan.delete(u.id);draw()};l.append(c,' '+t.withplan);b.append(l)}
+  const media=withPlan.has(u.id)&&u.shot?[...u.files,u.shot]:u.files;
+  for(let i=0;i<media.length;i+=10){
+   const part=media.slice(i,i+10);
+   b.append(btn(media.length>10?t.batch+(i/10+1):t.send,()=>{if(st!=='a'&&!confirm(t.na))return;const m=text(u);navigator.clipboard?.writeText(m).catch(()=>{});share({files:part,text:m})},'go'));
   }
   const row=el('div','row');
   row.append(btn(t.text,()=>share({text:text(u)})));
@@ -133,7 +175,7 @@ function draw(){
   c.onchange=()=>{c.checked?picked.add(u.id):picked.delete(u.id);bar()};
   lab.append(c,' '+t.pick);b.append(lab);
   const row2=el('div','row');
-  row2.append(btn(t.edit,()=>{editing=u;F.forEach(k=>$(k).value=u[k]||'');$('type').value=u.type;$('status').value=u.status||'a';$('files').value='';$('box').open=true;scrollTo(0,0)}),
+  row2.append(btn(t.edit,()=>{editing=u;F.forEach(k=>$(k).value=u[k]||'');$('type').value=u.type;$('status').value=u.status||'a';$('files').value='';$('plan').value=u.plan||'';$('pname').value='';$('pimg').value='';pin=u.pin||null;showMap();$('box').open=true;scrollTo(0,0)}),
    btn(t.del,()=>{if(confirm(t.sure+u.name+'?'))write(s=>s.delete(u.id))}));
   b.append(row2);d.append(b);return d;
  }));
@@ -147,8 +189,9 @@ $('multi').onclick=()=>{
  share({text:l.map((u,i)=>(i+1)+') '+text({...u,desc:''})).join('\n\n———\n\n')});
 };
 $('exp').onclick=()=>{
- const blobs=[];
- const meta=new Blob([JSON.stringify(units.map(u=>({...u,files:u.files.map(f=>{blobs.push(f);return{name:f.name,type:f.type,size:f.size}})})))]);
+ const blobs=[],pack=f=>{blobs.push(f);return{name:f.name,type:f.type,size:f.size}};
+ const data={units:units.map(u=>({...u,files:u.files.map(pack),shot:u.shot?pack(u.shot):null})),plans:plans.map(x=>({...x,img:pack(x.img)}))};
+ const meta=new Blob([JSON.stringify(data)]);
  const a=el('a');a.href=URL.createObjectURL(new Blob(['UNITS1',new Uint32Array([meta.size]),meta,...blobs]));
  a.download='units-backup-'+new Date().toISOString().slice(0,10)+'.bak';a.click();
 };
@@ -157,11 +200,14 @@ $('imp').onchange=async()=>{
  try{
   if(await f.slice(0,6).text()!=='UNITS1')throw 0;
   const len=new Uint32Array(await f.slice(6,10).arrayBuffer())[0];
-  const list=JSON.parse(await f.slice(10,10+len).text());
+  let data=JSON.parse(await f.slice(10,10+len).text());
+  if(Array.isArray(data))data={units:data,plans:[]};
   let at=10+len;
-  list.forEach(u=>u.files=u.files.map(x=>new File([f.slice(at,at+=x.size)],x.name,{type:x.type})));
+  const unpack=x=>new File([f.slice(at,at+=x.size)],x.name,{type:x.type});
+  data.units.forEach(u=>{u.files=u.files.map(unpack);if(u.shot)u.shot=unpack(u.shot)});
+  data.plans.forEach(x=>x.img=unpack(x.img));
   if(at!==f.size)throw 0;
-  write(s=>list.forEach(u=>s.put(u)),()=>alert(t.done+list.length));
+  write((s,ps)=>{data.units.forEach(u=>s.put(u));data.plans.forEach(x=>ps.put(x))},()=>alert(t.done+data.units.length));
  }catch(e){alert(t.badfile)}
  $('imp').value='';
 };
