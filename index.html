@@ -33,6 +33,7 @@ h3{margin:0;font-size:18px}
 .soft{color:var(--soft);font-size:13px}
 .code{border:1px dashed var(--gold);border-radius:10px;padding:4px 10px;font-size:13px;white-space:pre-wrap}
 .map{position:relative;direction:ltr}.map img{width:100%;display:block;border-radius:12px}.map i{position:absolute;transform:translate(-50%,-100%);font-style:normal;font-size:30px;line-height:1;pointer-events:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -74,7 +75,7 @@ try{lang=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
 const num=v=>Number(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''));
 const money=u=>num(u.price)?num(u.price).toLocaleString('en')+' '+t.egp:'';
 const planOf=id=>plans.find(x=>String(x.id)===String(id));
-const text=u=>[u.name,[planOf(u.plan)&&t.C+planOf(u.plan).name,u.area&&t.L+u.area,money(u)&&t.P+money(u),u.rooms&&t.R+num(u.rooms)].filter(Boolean).join('\n'),u.desc,u.loc&&t.M+u.loc].filter(Boolean).join('\n\n');
+const text=u=>[u.desc,u.loc&&t.M+u.loc].filter(Boolean).join('\n\n');
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function btn(label,fn,cls){const b=el('button',cls,label);b.onclick=fn;return b}
 function apply(){
@@ -188,7 +189,7 @@ function bar(){const n=units.filter(u=>picked.has(u.id)).length;$('multi').hidde
 $('multi').onclick=()=>{
  const l=units.filter(u=>picked.has(u.id));
  if(l.some(u=>(u.status||'a')!=='a')&&!confirm(t.na))return;
- share({text:l.map((u,i)=>(i+1)+') '+text({...u,desc:''})).join('\n\n———\n\n')});
+ share({text:l.map((u,i)=>(i+1)+') '+text(u)).join('\n\n———\n\n')});
 };
 $('exp').onclick=()=>{
  const blobs=[],pack=f=>{blobs.push(f);return{name:f.name,type:f.type,size:f.size}};
