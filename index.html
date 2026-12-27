@@ -45,7 +45,7 @@ h3{margin:0;font-size:18px}
 <select id="type"><option value="إيجار" data-t="rent"></option><option value="ريسيل" data-t="resale"></option></select>
 <select id="status"><option value="a" data-t="sa"></option><option value="h" data-t="sh"></option><option value="r" data-t="sr"></option><option value="s" data-t="ss"></option></select>
 <input id="owner" inputmode="tel" data-p="owner">
-<input id="area" data-p="area">
+<input id="cq" data-p="cq"><select id="area"></select><input id="cnew" data-p="cnew" hidden>
 <div class="row"><input id="price" inputmode="numeric" data-p="price"><input id="rooms" inputmode="numeric" data-p="rooms"></div>
 <select id="plan"></select>
 <div id="newplan" class="stack" hidden><input id="pname" data-p="pname"><label><span data-t="pfile"></span><input id="pimg" type="file" accept="image/*"></label></div>
@@ -64,17 +64,25 @@ h3{margin:0;font-size:18px}
 <button id="multi" class="go" hidden></button>
 <div id="list"></div>
 <details><summary data-t="backup"></summary><div class="stack"><button id="exp" data-t="exp"></button><label><span data-t="imp"></span><input id="imp" type="file"></label></div></details>
-<p class="soft" style="text-align:center">v8</p>
+<p class="soft" style="text-align:center">v9</p>
 </main>
 <script>
 const T={
-ar:{mpq:'نبعت الماستر بلان؟',yes:'أيوه',no:'لأ',noshot:'مفيش ماستر بلان للوحدة دي. ضيفه من «تعديل»',copy:'انسخ الرقم',copied:'اتنسخ ✓',noplan:'من غير ماستر بلان',addplan:'+ كومبوند جديد',pname:'اسم الكومبوند',pfile:'صورة الماستر بلان',tap:'دوس على مكان الوحدة عشان تحط الـ Pin',nopin:'شيل الـ Pin',withplan:'ابعت الماستر بلان',C:'الكومبوند: ',needplan:'اكتب اسم الكومبوند واختار صورة الماستر بلان',sa:'متاحة',sh:'محجوزة',sr:'اتأجرت',ss:'اتباعت',owner:'رقم المالك (مش بيتبعت)',anyst:'كل الحالات',call:'اتصل بالمالك',wa:'واتساب المالك',ok:'أكدت مع المالك النهاردة',seen:'آخر تأكيد: ',never:'لسه متأكدتش من المالك',pick:'اختار للملخص',multi:'ابعت ملخص الوحدات المختارة',na:'الوحدة مش متاحة. تبعتها برضه؟',backup:'النسخة الاحتياطية',exp:'حمّل نسخة احتياطية',imp:'استرجاع من نسخة',done:'تم استرجاع الوحدات: ',badfile:'الملف ده مش نسخة احتياطية سليمة',title:'وحداتي',add:'+ إضافة أو تعديل وحدة',name:'اسم الوحدة',code:'كود أو ملاحظة ليك (مش بتتبعت)',rent:'إيجار',resale:'ريسيل',area:'المنطقة',price:'السعر',rooms:'عدد الأوض',desc:'الديسكربشن',loc:'لينك اللوكيشن',media:'الصور والفيديوهات',save:'حفظ الوحدة',search:'ابحث بالاسم أو الكود',max:'أقصى سعر',all:'بيع وإيجار',areas:'كل المناطق',egp:'جنيه',units:'وحدة',send:'ابعت الوحدة',batch:'ابعت الميديا، دفعة ',text:'ابعت الديسكربشن بس',edit:'تعديل',del:'مسح',sure:'تمسح ',need:'اكتب اسم الوحدة',fail:'الحفظ فشل، غالباً المساحة مش كفاية',nodb:'المتصفح مش سامح بالحفظ',bad:'الإرسال فشل. جرب ملفات أقل أو أصغر',none:'مفيش وحدة بالبحث ده',empty:'ضيف أول وحدة من فوق',L:'المنطقة: ',P:'السعر: ',R:'الأوض: ',M:'اللوكيشن: '},
-en:{mpq:'Send the master plan?',yes:'Yes',no:'No',noshot:'This unit has no master plan. Add it from Edit',copy:'Copy number',copied:'Copied ✓',noplan:'No master plan',addplan:'+ New compound',pname:'Compound name',pfile:'Master plan image',tap:'Tap the unit location to place the pin',nopin:'Remove pin',withplan:'Send master plan',C:'Compound: ',needplan:'Enter the compound name and choose the master plan image',sa:'Available',sh:'Reserved',sr:'Rented',ss:'Sold',owner:'Owner phone (never sent)',anyst:'Any status',call:'Call owner',wa:'WhatsApp owner',ok:'Confirmed with owner today',seen:'Last confirmed: ',never:'Not confirmed with owner yet',pick:'Select for summary',multi:'Send summary of selected units',na:'This unit is not available. Send anyway?',backup:'Backup',exp:'Download a backup',imp:'Restore from a backup',done:'Units restored: ',badfile:'This is not a valid backup file',title:'My Units',add:'+ Add or edit a unit',name:'Unit name',code:'Your code or note (never sent)',rent:'Rent',resale:'Resale',area:'Area',price:'Price',rooms:'Rooms',desc:'Description',loc:'Location link',media:'Photos and videos',save:'Save unit',search:'Search name or code',max:'Max price',all:'Sale and rent',areas:'All areas',egp:'EGP',units:'units',send:'Send unit',batch:'Send media, batch ',text:'Send description only',edit:'Edit',del:'Delete',sure:'Delete ',need:'Enter a unit name',fail:'Saving failed, storage is probably full',nodb:'This browser blocks saving',bad:'Sending failed. Try fewer or smaller files',none:'No units match',empty:'Add your first unit above',L:'Area: ',P:'Price: ',R:'Rooms: ',M:'Location: '}};
+ar:{cq:'ابحث عن الكومبوند',cnew:'اسم الكومبوند',cpick:'اختار الكومبوند',cadd:'+ كومبوند مش في القايمة',mpq:'نبعت الماستر بلان؟',yes:'أيوه',no:'لأ',noshot:'مفيش ماستر بلان للوحدة دي. ضيفه من «تعديل»',copy:'انسخ الرقم',copied:'اتنسخ ✓',noplan:'من غير ماستر بلان',addplan:'+ كومبوند جديد',pname:'اسم الكومبوند',pfile:'صورة الماستر بلان',tap:'دوس على مكان الوحدة عشان تحط الـ Pin',nopin:'شيل الـ Pin',withplan:'ابعت الماستر بلان',C:'الكومبوند: ',needplan:'اكتب اسم الكومبوند واختار صورة الماستر بلان',sa:'متاحة',sh:'محجوزة',sr:'اتأجرت',ss:'اتباعت',owner:'رقم المالك (مش بيتبعت)',anyst:'كل الحالات',call:'اتصل بالمالك',wa:'واتساب المالك',ok:'أكدت مع المالك النهاردة',seen:'آخر تأكيد: ',never:'لسه متأكدتش من المالك',pick:'اختار للملخص',multi:'ابعت ملخص الوحدات المختارة',na:'الوحدة مش متاحة. تبعتها برضه؟',backup:'النسخة الاحتياطية',exp:'حمّل نسخة احتياطية',imp:'استرجاع من نسخة',done:'تم استرجاع الوحدات: ',badfile:'الملف ده مش نسخة احتياطية سليمة',title:'وحداتي',add:'+ إضافة أو تعديل وحدة',name:'اسم الوحدة',code:'كود أو ملاحظة ليك (مش بتتبعت)',rent:'إيجار',resale:'ريسيل',area:'المنطقة',price:'السعر',rooms:'عدد الأوض',desc:'الديسكربشن',loc:'لينك اللوكيشن',media:'الصور والفيديوهات',save:'حفظ الوحدة',search:'ابحث بالاسم أو الكود',max:'أقصى سعر',all:'بيع وإيجار',areas:'كل الكومبوندات',egp:'جنيه',units:'وحدة',send:'ابعت الوحدة',batch:'ابعت الميديا، دفعة ',text:'ابعت الديسكربشن بس',edit:'تعديل',del:'مسح',sure:'تمسح ',need:'اكتب اسم الوحدة',fail:'الحفظ فشل، غالباً المساحة مش كفاية',nodb:'المتصفح مش سامح بالحفظ',bad:'الإرسال فشل. جرب ملفات أقل أو أصغر',none:'مفيش وحدة بالبحث ده',empty:'ضيف أول وحدة من فوق',L:'المنطقة: ',P:'السعر: ',R:'الأوض: ',M:'اللوكيشن: '},
+en:{cq:'Find compound',cnew:'Compound name',cpick:'Choose compound',cadd:'+ Compound not listed',mpq:'Send the master plan?',yes:'Yes',no:'No',noshot:'This unit has no master plan. Add it from Edit',copy:'Copy number',copied:'Copied ✓',noplan:'No master plan',addplan:'+ New compound',pname:'Compound name',pfile:'Master plan image',tap:'Tap the unit location to place the pin',nopin:'Remove pin',withplan:'Send master plan',C:'Compound: ',needplan:'Enter the compound name and choose the master plan image',sa:'Available',sh:'Reserved',sr:'Rented',ss:'Sold',owner:'Owner phone (never sent)',anyst:'Any status',call:'Call owner',wa:'WhatsApp owner',ok:'Confirmed with owner today',seen:'Last confirmed: ',never:'Not confirmed with owner yet',pick:'Select for summary',multi:'Send summary of selected units',na:'This unit is not available. Send anyway?',backup:'Backup',exp:'Download a backup',imp:'Restore from a backup',done:'Units restored: ',badfile:'This is not a valid backup file',title:'My Units',add:'+ Add or edit a unit',name:'Unit name',code:'Your code or note (never sent)',rent:'Rent',resale:'Resale',area:'Area',price:'Price',rooms:'Rooms',desc:'Description',loc:'Location link',media:'Photos and videos',save:'Save unit',search:'Search name or code',max:'Max price',all:'Sale and rent',areas:'All compounds',egp:'EGP',units:'units',send:'Send unit',batch:'Send media, batch ',text:'Send description only',edit:'Edit',del:'Delete',sure:'Delete ',need:'Enter a unit name',fail:'Saving failed, storage is probably full',nodb:'This browser blocks saving',bad:'Sending failed. Try fewer or smaller files',none:'No units match',empty:'Add your first unit above',L:'Area: ',P:'Price: ',R:'Rooms: ',M:'Location: '}};
 const $=id=>document.getElementById(id),F=['owner','name','code','area','price','rooms','desc','loc'];
 let lang='ar',t=T.ar,db,units=[],editing=null,urls=[];const picked=new Set(),withPlan=new Set();let plans=[],pin=null,mapUrl;
 try{lang=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
 const num=v=>Number(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''));
 const money=u=>num(u.price)?num(u.price).toLocaleString('en')+' '+t.egp:'';
+const LIST=["At East","Acacia","Address East","Arabella","Arabella Plaza","Aswar","Azad","Azzar","Azzar 2 Infintiy","Azzar 3 Legecy","Beta Greens","Billagio","Blue Tree","Business Plus","Capital Garden","Caza Verde","Central Park","CFC","City Gate","Creek Town","Cairo Business Park","Dar Misr el qronfel","Dayer","Dayer Arco","Dayer Park","Dayar Mokhabarat","Distrist 5","Downtown","Duens","EDNC","ever east","Eastown","EastShire","Easy Life","El Gizira","El Koronful Heights","El Rehab","Emrald Park","Enawalks","Etoile De Fille","Family City","Fifth Square","Fleur De Fille","Flowers Park","Fountan Park","Galaria Moon Vally","Gardina Sprangs","Gateway Mall","Golden Gate","Golden Heights 1","Golden Heights 2","Grand Residence","Garden Heights","Haptown","Hayah Residnce","Hayat Heights","Hayaty Residance","Hyde Park","Jayd","Jolia Heights","Karnfol Heights","Kattamya Creek","Kattamya Gardens","Kattamya Heights","Kattamya hills","Kattamya Residnce","Kattaya Plaza","Kattaya Dunes","La Mirada","La Nova Vista","La Terra","Lake View Boutiqe","Lake View residence","Lake View residence 2","Land Mark","Layan","Les Rios","Live View Villas","Leila","Leven Square","Madinaty","Masrawya Compound","Maxim Country Club","Maxim Royal Palace","Mid Town","Mina Residnce","Mirag City","Mirag Residence","Mirage Mall","Mivida","Moon Valley","Moon Valley 2","MV 1","MV 1.1","MV 2","MV Chillout","MV Executive","MV Hyde Park","MV Icity","MV Heartwork","Nile Boulevard","90 Avenue","Notion","Nour City","Nurai","One Kattamya","One Peace","Paradise","Park View","Patio 1","Patio 2","Patio 3","Patio 5","Patio 7","Patio Oro","Patio Riva","Patio Town","Patio Vida","PHNC","PK1","PK2","Porto New Cairo","Promenade","Rayhana","Regents Park","Regents square","Regents Mall","Retag","River Hills","River Walk","Saada","Seasons","Smart Life","Solana Esat","Stei8ht","Stella Heights","Stone Park","Stone Residence","Sun City Gardens","Sun Rise","Swan Lake Kattamya","Swan Lake Residence","Sky Condos","Taj City","Telal East","The Lake View Town Mall","The Marq","The Place","The Square","The Villa","The Village","The Brooks","Tiba","Top View","Trio Gardens","Twins Mall","Valencia Valley","VGK","Village Avenue","Village Gate","Villar","Villette","Water Mark","Water Way","Water Way - W Signature","Water Way View","Water Way Villa","Z East","Zizaina","Zizania Garden","Zizania Rose","Yellow","North Plus","الأندلس","البنفسج 1","البنفسج 2","البنفسج 3","البنفسج 4","البنفسج 5","البنفسج 6","البنفسج 7","البنفسج 8","البنفسج 9","البنفسج 10","البنفسج 11","البنفسج 12","البنفسج عمارات","الحي 3/4","الحي الأول","الحي الثالث","الحي الثاني","الحي الخامس","الحي الرابع","الشويفات","اللوتس جديدة","اللوتس جنوبية","اللوتس شمالية","النرجس 1","النرجس 2","النرجس 3","النرجس 4","النرجس 5","النرجس 6","النرجس 7","النرجس 8","النرجس الجديدة","النرجس عمارات","الياسمين 1","الياسمين 2","الياسمين 3","الياسمين 4","الياسمين 5","الياسمين 6","الياسمين 7","الياسمين 8","بيت الوطن","تمر حنة","جاردنيا هايتس","جنوب الأكاديمية أ","جنوب الأكاديمية ب","جنوب الأكاديمية ج","جنوب الأكاديمية د","جنوب الأكاديمية ز","جنوب الأكاديمية ه","جنوب الأكاديمية و","شرق الأكاديمية","غرب ارابيلا","غرب الجولف","قرنفل","مستثمرين جنوبية","مستثمرين شمالية","المقصد"];
+const comp=u=>/^\s*new\s*cairo\s*$/i.test(u.area||'')?(planOf(u.plan)?.name||''):(u.area||'').trim();
+function compList(v){
+ if(v===undefined)v=$('area').value;
+ const q=$('cq').value.trim().toLowerCase(),all=[...new Set([...LIST,...units.map(comp).filter(Boolean)])];
+ $('area').replaceChildren(new Option(t.cpick,''),new Option(t.cadd,'__new'),...all.filter(n=>n===v||n.toLowerCase().includes(q)).map(n=>new Option(n)));
+ $('area').value=v;$('cnew').hidden=v!=='__new';
+}
 const planOf=id=>plans.find(x=>String(x.id)===String(id));
 const text=u=>u.desc||'';
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
@@ -86,7 +94,7 @@ function apply(){
  $('lang').textContent=lang==='ar'?'English':'عربي';areas();planList();draw();
 }
 $('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(e){}apply()};
-function areas(){const c=$('farea').value;$('farea').replaceChildren(new Option(t.areas,''),...[...new Set(units.map(u=>(u.area||'').trim()).filter(Boolean))].map(a=>new Option(a)));$('farea').value=c;if($('farea').selectedIndex<0)$('farea').value=''}
+function areas(){const c=$('farea').value;$('farea').replaceChildren(new Option(t.areas,''),...[...new Set(units.map(comp).filter(Boolean))].sort().map(a=>new Option(a)));$('farea').value=c;if($('farea').selectedIndex<0)$('farea').value='';compList()}
 function planList(){const v=$('plan').value;$('plan').replaceChildren(new Option(t.noplan,''),...plans.map(x=>new Option(x.name,x.id)),new Option(t.addplan,'new'));$('plan').value=v;if($('plan').selectedIndex<0)$('plan').value=''}
 function showPin(){$('mpin').hidden=!pin;if(pin){$('mpin').style.left=pin.x*100+'%';$('mpin').style.top=pin.y*100+'%'}}
 function showMap(){
@@ -117,12 +125,13 @@ open.onsuccess=()=>{db=open.result;load()};
 open.onerror=()=>alert(t.nodb);
 function load(){const x=db.transaction(['u','p']),q=x.objectStore('u').getAll(),w=x.objectStore('p').getAll();x.oncomplete=()=>{units=q.result.reverse();plans=w.result;areas();planList();draw()}}
 function write(fn,done){const x=db.transaction(['u','p'],'readwrite');fn(x.objectStore('u'),x.objectStore('p'));x.oncomplete=()=>{done&&done();load()};x.onabort=()=>alert(t.fail)}
-function reset(){editing=null;pin=null;$('status').value='a';['plan','pname','pimg'].forEach(k=>$(k).value='');showMap();[...F,'files'].forEach(k=>$(k).value='');$('box').open=false}
+function reset(){editing=null;pin=null;$('cq').value=$('cnew').value='';compList('');$('status').value='a';['plan','pname','pimg'].forEach(k=>$(k).value='');showMap();[...F,'files'].forEach(k=>$(k).value='');$('box').open=false}
 $('save').onclick=async()=>{
  if(!$('name').value.trim())return alert(t.need);
  const files=[...$('files').files];
  const u={id:editing?editing.id:Date.now(),status:$('status').value,seen:editing&&editing.seen,type:$('type').value,files:files.length?files:(editing?editing.files:[])};
  F.forEach(k=>u[k]=$(k).value.trim());
+ if(u.area==='__new')u.area=$('cnew').value.trim();
  let plan=planOf($('plan').value),added=null;
  if($('plan').value==='new'){
   const name=$('pname').value.trim(),img=$('pimg').files[0];
@@ -142,7 +151,7 @@ async function share(data){
 function draw(){
  urls.forEach(URL.revokeObjectURL);urls=[];
  const q=$('q').value.trim().toLowerCase(),f=$('filter').value,a=$('farea').value,max=num($('fmax').value),r=num($('frooms').value);
- const shown=units.filter(u=>(!f||u.type===f)&&(!a||(u.area||'').trim()===a)&&(!max||(num(u.price)&&num(u.price)<=max))&&(!r||num(u.rooms)===r)&&(!$('fst').value||(u.status||'a')===$('fst').value)&&[u.name,u.code,u.desc].join(' ').toLowerCase().includes(q));
+ const shown=units.filter(u=>(!f||u.type===f)&&(!a||comp(u)===a)&&(!max||(num(u.price)&&num(u.price)<=max))&&(!r||num(u.rooms)===r)&&(!$('fst').value||(u.status||'a')===$('fst').value)&&[u.name,u.code,u.desc,comp(u)].join(' ').toLowerCase().includes(q));
  $('count').textContent=units.length+' '+t.units;
  $('list').replaceChildren(...shown.map(u=>{
   const d=el('div','unit'),b=el('div','body'),img=u.files.find(x=>x.type.startsWith('image/'));
@@ -153,7 +162,7 @@ function draw(){
   const old=!u.seen||Date.now()-u.seen>14*864e5;
   b.append(el('div','soft',(old?'⚠️ ':'✅ ')+(u.seen?t.seen+new Date(u.seen).toLocaleDateString('en-GB'):t.never)));
   if(money(u))b.append(el('div','price',money(u)));
-  const meta=[u.area,u.rooms&&t.R+num(u.rooms),'📷 '+u.files.length].filter(Boolean).join('  |  ');
+  const meta=[comp(u),u.rooms&&t.R+num(u.rooms),'📷 '+u.files.length].filter(Boolean).join('  |  ');
   b.append(el('div','soft',meta));
   if(u.code)b.append(el('div','code','🔒 '+u.code));
   if(u.shot){
@@ -182,7 +191,7 @@ function draw(){
   c.onchange=()=>{c.checked?picked.add(u.id):picked.delete(u.id);bar()};
   lab.append(c,' '+t.pick);b.append(lab);
   const row2=el('div','row');
-  row2.append(btn(t.edit,()=>{editing=u;F.forEach(k=>$(k).value=u[k]||'');$('type').value=u.type;$('status').value=u.status||'a';$('files').value='';$('plan').value=u.plan||'';$('pname').value='';$('pimg').value='';pin=u.pin||null;showMap();$('box').open=true;scrollTo(0,0)}),
+  row2.append(btn(t.edit,()=>{editing=u;$('cq').value=$('cnew').value='';F.forEach(k=>$(k).value=u[k]||'');compList(comp(u));$('type').value=u.type;$('status').value=u.status||'a';$('files').value='';$('plan').value=u.plan||'';$('pname').value='';$('pimg').value='';pin=u.pin||null;showMap();$('box').open=true;scrollTo(0,0)}),
    btn(t.del,()=>{if(confirm(t.sure+u.name+'?'))write(s=>s.delete(u.id))}));
   b.append(row2);d.append(b);return d;
  }));
@@ -218,6 +227,7 @@ $('imp').onchange=async()=>{
  }catch(e){alert(t.badfile)}
  $('imp').value='';
 };
+$('cq').oninput=()=>compList();$('area').onchange=()=>$('cnew').hidden=$('area').value!=='__new';
 ['q','fmax','frooms'].forEach(i=>$(i).oninput=draw);
 $('filter').onchange=$('farea').onchange=$('fst').onchange=draw;
 apply();
